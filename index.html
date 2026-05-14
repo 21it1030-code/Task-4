@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Management System</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, sans-serif;
+    }
+
+    body{
+      background:#10dde1;
+      padding:40px;
+      display:flex;
+      justify-content:center;
+    }
+
+    .container{
+      width:750px;
+      background:#88faae;
+      padding:25px;
+      border-radius:10px;
+      box-shadow:0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    h1{
+      text-align:center;
+      margin-bottom:20px;
+      color:#333;
+    }
+
+    form{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:15px;
+    }
+
+    input{
+      padding:10px;
+      border:1px solid #ccc;
+      border-radius:5px;
+      font-size:15px;
+    }
+
+    button{
+      padding:10px;
+      border:none;
+      border-radius:5px;
+      cursor:pointer;
+      font-size:15px;
+    }
+
+    .add-btn{
+      grid-column:span 2;
+      background:#007bff;
+      color:white;
+    }
+
+    .add-btn:hover{
+      background:#0056b3;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:25px;
+    }
+
+    table, th, td{
+      border:1px solid #ccc;
+    }
+
+    th{
+      background:#007bff;
+      color:white;
+    }
+
+    th, td{
+      padding:12px;
+      text-align:center;
+    }
+
+    .delete-btn{
+      background:red;
+      color:white;
+      margin-right:5px;
+    }
+
+    .delete-btn:hover{
+      background:darkred;
+    }
+
+    .edit-btn{
+      background:green;
+      color:white;
+    }
+
+    .edit-btn:hover{
+      background:darkgreen;
+    }
+
+    .error{
+      color:red;
+      margin-bottom:15px;
+      text-align:center;
+      font-weight:bold;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h1>Student Management System</h1>
+
+    <p id="error" class="error"></p>
+
+    <form id="studentForm">
+
+      <input 
+        type="text"
+        id="name"
+        placeholder="Enter Name"
+      />
+
+      <input 
+        type="number"
+        id="age"
+        placeholder="Enter Age"
+      />
+
+      <input 
+        type="text"
+        id="course"
+        placeholder="Enter Course"
+      />
+
+      <button type="submit" class="add-btn" id="submitBtn">
+        Add Student
+      </button>
+
+    </form>
+
+    <table>
+
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Age</th>
+          <th>Course</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody id="studentTableBody">
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+  <script>
+
+    // Array to store students
+    const students = [];
+
+    // Track editing index
+    let editIndex = -1;
+
+    // DOM Elements
+    const studentForm = document.getElementById("studentForm");
+    const nameInput = document.getElementById("name");
+    const ageInput = document.getElementById("age");
+    const courseInput = document.getElementById("course");
+    const studentTableBody = document.getElementById("studentTableBody");
+    const error = document.getElementById("error");
+    const submitBtn = document.getElementById("submitBtn");
+
+    // Render Students
+    function renderStudents(){
+
+      studentTableBody.innerHTML = students.map((student, index) => {
+
+        return `
+          <tr>
+
+            <td>${student.name}</td>
+            <td>${student.age}</td>
+            <td>${student.course}</td>
+
+            <td>
+
+              <button 
+                class="edit-btn"
+                onclick="editStudent(${index})"
+              >
+                Edit
+              </button>
+
+              <button 
+                class="delete-btn"
+                onclick="deleteStudent(${index})"
+              >
+                Delete
+              </button>
+
+            </td>
+
+          </tr>
+        `;
+
+      }).join("");
+
+    }
+
+    // Form Submit Event
+    studentForm.onsubmit = function(event){
+
+      event.preventDefault();
+
+      const name = nameInput.value.trim();
+      const age = ageInput.value.trim();
+      const course = courseInput.value.trim();
+
+      // Regex Validation
+      const nameRegex = /^[A-Za-z ]{3,}$/;
+      const courseRegex = /^[A-Za-z ]{2,}$/;
+
+      // Name Validation
+      if(!nameRegex.test(name)){
+        error.textContent =
+          "Name must contain only letters and minimum 3 characters";
+        return;
+      }
+
+      // Age Validation
+      if(age < 1 || age > 100){
+        error.textContent = "Please enter valid age";
+        return;
+      }
+
+      // Course Validation
+      if(!courseRegex.test(course)){
+        error.textContent =
+          "Course must contain only letters";
+        return;
+      }
+
+      error.textContent = "";
+
+      // Student Object
+      const student = {
+        name,
+        age,
+        course
+      };
+
+      // Add or Update
+      if(editIndex === -1){
+
+        // Add Student
+        students.push(student);
+
+      } else {
+
+        // Update Student
+        students[editIndex] = student;
+
+        editIndex = -1;
+
+        submitBtn.textContent = "Add Student";
+      }
+
+      // Render Students
+      renderStudents();
+
+      // Reset Form
+      studentForm.reset();
+
+    };
+
+    // Delete Student
+    function deleteStudent(index){
+
+      students.splice(index, 1);
+
+      renderStudents();
+
+    }
+
+    // Edit Student
+    function editStudent(index){
+
+      const student = students[index];
+
+      // Fill form with existing data
+      nameInput.value = student.name;
+      ageInput.value = student.age;
+      courseInput.value = student.course;
+
+      // Save index
+      editIndex = index;
+
+      // Change button text
+      submitBtn.textContent = "Update Student";
+
+    }
+
+  </script>
+
+</body>
+</html>
